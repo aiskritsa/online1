@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Замер блока прокрутки — Искрица</title>
+<style>
+  :root{ --lime:#c8ff2e; --pink:#ff4d94; --ink:#f2e6c8; --bg:#05070d; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
+  h1{font-size:20px;margin:0 0 6px}
+  p{margin:0 0 14px;opacity:.75;max-width:70ch}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  button,label.file{
+    background:rgba(200,255,46,.1);border:1px solid var(--lime);color:var(--lime);
+    padding:.5em 1em;border-radius:8px;font:600 13px/1 ui-monospace,monospace;cursor:pointer}
+  button:hover,label.file:hover{background:rgba(200,255,46,.2)}
+  button.on{background:var(--lime);color:#05070d}
+  .wrap{position:relative;display:inline-block;max-width:100%;border:1px solid #222;line-height:0}
+  canvas{max-width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}
+  .out{margin-top:14px;padding:12px 14px;border:1px solid rgba(200,255,46,.3);border-radius:10px;
+       background:#0a0e18;font:600 13px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+  .hint{font-size:12px;opacity:.6;margin-top:8px}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<h1>Замер блока прокрутки</h1>
+<p>Загрузи свою картинку (та, что подставляешь в <code>hero.webp</code>), выбери режим и протяни мышкой прямоугольник: для «Экран ТВ» — по светящемуся экрану телевизора; для «Лого» — от верхнего левого угла до нижнего правого угла логотипа. Внизу появится готовая строка, которую надо вставить в <code>index.html</code>.</p>
+
+<div class="bar">
+  <label class="file" for="file">Загрузить картинку</label>
+  <input id="file" type="file" accept="image/*">
+  <button id="modeScreen" class="on" type="button">Экран ТВ</button>
+  <button id="modeLogo" type="button">Лого</button>
+  <button id="copy" type="button">Скопировать строку</button>
+</div>
+
+<div class="wrap"><canvas id="cv" width="10" height="10"></canvas></div>
+<div class="out" id="out">— пока ничего не выбрано —</div>
+<div class="hint">Координаты считаются в долях от картинки (0…1), поэтому не зависят от размера экрана. Лого в режиме «Лого» выводится как x, y (левый верхний угол) и w (ширина в долях).</div>
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const out = document.getElementById('out');
+let img = null, mode = 'screen';
+let box = { x:0, y:0, w:0, h:0 }, drag = null;
+
+function draw(){
+  if(!img) return;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  if(box.w > 0){
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.clearRect(box.x, box.y, box.w, box.h);
+    ctx.drawImage(img, box.x, box.y, box.w, box.h, box.x, box.y, box.w, box.h);
+    ctx.strokeStyle = '#c8ff2e'; ctx.lineWidth = 3;
+    ctx.strokeRect(box.x, box.y, box.w, box.h);
+  }
+  report();
+}
+function report(){
+  const W = cv.width, H = cv.height;
+  const fx = box.x / W, fy = box.y / H, fw = box.w / W, fh = box.h / H;
+  const r = v => v.toFixed(4);
+  if(box.w <= 0){ out.textContent = '— пока ничего не выбрано —'; return; }
+  if(mode === 'screen'){
+    out.textContent =
+`DESK = { x:${r(fx)}, y:${r(fy)}, w:${r(fw)}, h:${r(fh)} };
+центр экрана: x=${r(fx + fw/2)}  y=${r(fy + fh/2)}
+соотношение сторон: ${(box.w/box.h).toFixed(2)}`;
+  } else {
+    out.textContent =
+`LOGO_DESK = { x:${r(fx)}, y:${r(fy)}, w:${r(fw)} };
+нижний край лого: y=${r(fy + fh)}  (должен быть меньше, чем y ушей рыси)`;
+  }
+}
+function pos(e){
+  const rc = cv.getBoundingClientRect();
+  return { x: e.clientX - rc.left, y: e.clientY - rc.top };
+}
+cv.addEventListener('pointerdown', e => {
+  if(!img) return;
+  cv.setPointerCapture(e.pointerId);
+  drag = { x: pos(e).x, y: pos(e).y };
+  box = { x:drag.x, y:drag.y, w:0, h:0 };
+});
+cv.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const p = pos(e);
+  box = { x: Math.min(drag.x, p.x), y: Math.min(drag.y, p.y), w: Math.abs(p.x - drag.x), h: Math.abs(p.y - drag.y) };
+  draw();
+});
+cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointercancel', () => { drag = null; });
+
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const im = new Image();
+  im.onload = () => {
+    img = im;
+    const w = 1400, h = Math.round(1400 * im.height / im.width);
+    cv.width = w; cv.height = h;
+    box = { x:0, y:0, w:0, h:0 };
+    draw();
+  };
+  im.src = URL.createObjectURL(f);
+});
+
+const bs = document.getElementById('modeScreen'), bl = document.getElementById('modeLogo');
+bs.onclick = () => { mode='screen'; bs.classList.add('on'); bl.classList.remove('on'); box={x:0,y:0,w:0,h:0}; draw(); };
+bl.onclick = () => { mode='logo'; bl.classList.add('on'); bs.classList.remove('on'); box={x:0,y:0,w:0,h:0}; draw(); };
+
+document.getElementById('copy').onclick = async () => {
+  try{ await navigator.clipboard.writeText(out.textContent); document.getElementById('copy').textContent = 'Скопировано'; setTimeout(()=>document.getElementById('copy').textContent='Скопировать', 1200); }catch(_){}
+};
+</script>
+</body>
+</html>

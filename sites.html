@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Сайты — Гик</title>
+<!-- build: v4.1 2026-12-23 -->
+<meta name="description" content="Вывожу формулы продающих сайтов. Визитка — 14 000 ₽, индивидуальный — 33 000 ₽, вау-эффект — 52 000 ₽.">
+<meta name="theme-color" content="#04060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070d'/%3E%3Cpath d='M16 3l2.9 9.4L28 16l-9.1 3.6L16 29l-2.9-9.4L4 16l9.1-3.6z' fill='%23c8ff2e'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Сайты — Искрица">
+<meta property="og:description" content="Три формулы продающих сайтов: визитка 14 000 ₽, индивидуальный 33 000 ₽, вау-эффект 52 000 ₽.">
+<meta property="og:image" content="img/hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
+<link rel="stylesheet" href="sites.css">
+<script>document.documentElement.className='js';</script>
+</head>
+<body>
+
+<a class="back" href="index.html#menu">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  <span>назад</span>
+</a>
+
+<!-- «связаться» — как на главной (только десктоп) -->
+<div class="dock" id="dock">
+  <div class="dock__panel" id="dockPanel">
+    <a class="dock__item" href="https://t.me/vivviviv" target="_blank" rel="noopener"><span class="dock__ic dock__ic--tg" aria-hidden="true">TG</span>Telegram</a>
+    <button class="dock__item dock__item--soon" type="button" data-soon><span class="dock__ic dock__ic--vk" aria-hidden="true">VK</span>ВКонтакте <small>будет позже</small></button>
+    <button class="dock__item dock__item--soon" type="button" data-soon><span class="dock__ic dock__ic--ml" aria-hidden="true">@</span>Почта <small>будет позже</small></button>
+  </div>
+  <button class="dock__btn" id="dockBtn" type="button" aria-expanded="false" aria-controls="dockPanel">Связаться</button>
+</div>
+
+<main>
+
+<!-- ============================================================
+     ГЛАВНЫЙ КАДР · енот
+     ============================================================ -->
+<section class="hero" id="hero" aria-label="Главный экран">
+  <div class="hero__pin">
+    <div class="hero__frame">
+      <div class="hero__stage">
+
+        <div class="stars stars--hero" aria-hidden="true"></div>
+
+        <div class="hero__box">
+          <img class="hero__img" src="img/hero.webp"
+               srcset="img/hero-1400.webp 1400w, img/hero.webp 2560w"
+               sizes="100vw" width="2560" height="1440"
+               alt="Енот Гик в капюшоне с кружкой стоит у лабораторного стола с колбами"
+               fetchpriority="high" decoding="async">
+        </div>
+
+        <div class="hero__copy">
+          <p class="hero__hi">Привет, я Гик.</p>
+          <h1 class="hero__title">Вывожу формулы<br>продающих сайтов.</h1>
+        </div>
+
+        <div class="hero__hint" aria-hidden="true">
+          <span class="hero__mouse"><i></i></span>
+          <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+        </div>
+
+        <!-- шторки, ЭКГ-мигание и вспышка -->
+        <div class="fx" aria-hidden="true">
+          <span class="fx__line fx__line--t"></span>
+          <span class="fx__line fx__line--b"></span>
+          <div class="fx__ecg">
+            <svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet">
+              <path class="fx__path" d="M0 130 H100 Q122 88 144 130 H180 L192 146 L210 26 L228 216 L240 130 H272 Q306 52 342 130 H500 Q522 88 544 130 H580 L592 146 L610 26 L628 216 L640 130 H672 Q706 52 742 130 H900 Q922 88 944 130 H980 L992 146 L1010 26 L1028 216 L1040 130 H1072 Q1106 52 1142 130 H1200"/>
+            </svg>
+          </div>
+          <span class="fx__flash"></span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     01 · ЗАЧЕМ САЙТ  (из тумана → в резкость; затем «жидкость» вниз)
+     ============================================================ -->
+<section class="slide slide--why" id="why" aria-label="Зачем сайт">
+  <div class="why__pin">
+    <div class="slide__box">
+      <div class="slide__art">
+        <img class="slide__img" src="img/why.webp"
+             srcset="img/why-1400.webp 1400w, img/why.webp 2560w"
+             sizes="100vw" width="2560" height="1441"
+             alt="Колба с зелёной жидкостью в металлическом держателе, лабораторная горелка и пробирки"
+             loading="lazy" decoding="async">
+      </div>
+
+      <div class="slide__ui">
+        <p class="num"><b>01</b><i>/</i> зачем сайт</p>
+        <h2 class="slide__title">Соцсети есть.<br>Зачем ещё сайт?</h2>
+
+        <ul class="why-list">
+          <li>
+            <h3>Вас ищут в браузере</h3>
+            <p>Человек, которому нужна услуга, сначала открывает поисковик. Если вас там нет — он найдёт того, кто есть</p>
+          </li>
+          <li>
+            <h3>Доверие</h3>
+            <p>Красивый, аккуратный сайт — это сигнал:<br>«здесь работают серьёзно»</p>
+          </li>
+          <li>
+            <h3>Конкуренция</h3>
+            <p>Человек зачастую сравнивает 3–4 варианта,<br>выбирая тот, у кого понятнее и приятнее визуал</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="shimmer" aria-hidden="true"></div>
+
+      <div class="cue" aria-hidden="true">
+        <span class="cue__mouse"><i></i></span>
+        <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     02 · КАК РАБОТАЕМ
+     ============================================================ -->
+<section class="slide slide--work" id="work" aria-label="Как мы работаем">
+  <div class="work__pin">
+  <div class="stars stars--work" aria-hidden="true"></div>
+  <div class="slide__box">
+    <div class="slide__art">
+      <img class="slide__img" src="img/work.webp"
+           srcset="img/work-1400.webp 1400w, img/work.webp 2560w"
+           sizes="100vw" width="2560" height="1440"
+           alt="Енот в халате и очках за компьютером в тёмной лаборатории"
+           loading="lazy" decoding="async">
+    </div>
+
+    <div class="slide__ui slide__ui--work-head">
+      <p class="num"><b>02</b><i>/</i> как работаем</p>
+      <h2 class="slide__title" data-letters><span class="work-title__a">Учитываем</span> <span class="work-title__b">каждую мелочь</span></h2>
+    </div>
+
+    <div class="slide__ui slide__ui--work-side">
+
+      <ol class="work-list">
+          <li><h3>Все визуальные материалы и шрифты в проекте имеют легальный статус и открытую лицензию</h3></li>
+          <li><h3>Телефон, планшет, ноутбук, большой монитор — проверяем каждый размер</h3></li>
+          <li><h3>Продуманная типографика, композиция и акценты направляют взгляд сами собой</h3></li>
+          <li><h3>Облегчаем картинки и наводим технический порядок — сайт открывается моментально</h3></li>
+          <li><h3>Соблюдены все юридические требования законодательства РФ</h3></li>
+        </ol>
+    </div>
+
+    <div class="cue" aria-hidden="true">
+      <span class="cue__mouse"><i></i></span>
+      <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+    </div>
+  </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     03 · УСЛУГИ — три лабораторных листка
+     ============================================================ -->
+<section class="services" id="services" aria-label="Услуги и цены">
+  <div class="services__pin">
+  <div class="wrap">
+    <header class="services__head">
+      <div>
+        <p class="num"><b>03</b><i>/</i> услуги</p>
+        <h2 class="sec-title">Три формулы</h2>
+      </div>
+    </header>
+
+    <div class="sheets-wrap">
+      <button class="sheet-nav sheet-nav--prev" type="button" aria-label="Предыдущая формула">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+
+      <div class="sheets" id="sheets">
+      <article class="sheet sheet--f1" data-reveal>
+        <span class="sheet__hole" aria-hidden="true"></span>
+        <p class="sheet__no">формула <b>номер 1</b></p>
+        <h3 class="sheet__name">Вау-эффект</h3>
+        <p class="sheet__sub">Максимум впечатлений<br>срок 2–3 недели</p>
+        <p class="sheet__price">52 000<small>₽</small></p>
+        <ul class="sheet__list">
+          <li>Всё из «Индивидуального»</li>
+          <li>Анимации и 3D-элементы</li>
+          <li>Приём оплат на сайте</li>
+          <li>Домен на год в подарок</li>
+        </ul>
+        <div class="sheet__btns">
+          <button class="sheet__btn sheet__btn--soft" type="button" data-soon="Будет позже">Пример <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+
+      <article class="sheet sheet--hit" data-reveal>
+        <span class="sheet__hole" aria-hidden="true"></span>
+        <p class="sheet__no">формула <b>номер 2</b></p>
+        <h3 class="sheet__name"><span class="mark">Индивидуальный</span></h3>
+        <p class="sheet__sub">Под вашу задачу<br>срок 5–10 дней</p>
+        <p class="sheet__price">33 000<small>₽</small></p>
+        <ul class="sheet__list">
+          <li>Анализ рынка и конкурентов</li>
+          <li>Структура под вашу задачу</li>
+          <li>Уникальный дизайн</li>
+          <li>Вёрстка и адаптив</li>
+          <li>Домен и почта</li>
+        </ul>
+        <div class="sheet__btns">
+          <a class="sheet__btn sheet__btn--dark" href="#contact">Заказать <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <article class="sheet sheet--f3" data-reveal>
+        <span class="sheet__hole" aria-hidden="true"></span>
+        <p class="sheet__no">формула <b>номер 3</b></p>
+        <h3 class="sheet__name">Визитка</h3>
+        <p class="sheet__sub">Готовый шаблон под вашу нишу<br>срок 1–2 дня</p>
+        <p class="sheet__price">14 000<small>₽</small></p>
+        <ul class="sheet__list">
+          <li>Готовый шаблон под вашу нишу</li>
+          <li>Адаптив: телефон и компьютер</li>
+          <li>Ваши тексты и фото</li>
+          <li>Домен и почта — подключу</li>
+        </ul>
+        <div class="sheet__btns">
+          <button class="sheet__btn sheet__btn--soft" type="button" data-soon="Будет позже">В наличии <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+
+      </div>
+
+      <button class="sheet-nav sheet-nav--next" type="button" aria-label="Следующая формула">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="cue" aria-hidden="true">
+    <span class="cue__mouse"><i></i></span>
+    <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+  </div>
+  </div>
+</section>
+
+<!-- лента «искрица» — начало светлого блока с Осей (на всех экранах) -->
+<div class="band" aria-hidden="true">
+  <div class="band__track"><span class="b-p">искрица</span><i>✦</i><span class="b-g">искрица</span><i>✦</i><span class="b-p">искрица</span><i>✦</i><span class="b-g">искрица</span><i>✦</i><span class="b-p">искрица</span><i>✦</i><span class="b-g">искрица</span><i>✦</i><span class="b-p">искрица</span><i>✦</i><span class="b-g">искрица</span><i>✦</i></div>
+</div>
+
+<!-- ============================================================
+     04 · ВОПРОСЫ + Ося
+     ============================================================ -->
+<section class="faq theme-light" id="faq" aria-label="Вопросы и ответы">
+  <div class="wrap faq__grid">
+
+    <div class="faq__main">
+      <p class="num num--dark"><b>04</b><i>/</i> вопросы</p>
+      <h2 class="faq__title">Частые вопросы</h2>
+
+      <div class="qa" data-reveal>
+        <details>
+          <summary>Что нужно от меня, чтобы начать?</summary>
+          <p>Название, чем занимаетесь, 2–3 фото и пара примеров сайтов, которые нравятся. Тексты соберу сам — по брифу.</p>
+        </details>
+        <details>
+          <summary>Как проходит оплата?</summary>
+          <p>50% предоплата, 50% после сдачи. По договору, на расчётный счёт ИП, с чеком. Работаю и с физлицами, и с организациями.</p>
+        </details>
+        <details>
+          <summary>Что, если мне не понравится?</summary>
+          <p>Дизайн согласуем на этапе прототипа — до вёрстки. Правки в рамках задачи бесплатны. Если на этапе концепции не сходимся — возвращаю предоплату.</p>
+        </details>
+        <details>
+          <summary>Кому принадлежат права на сайт?</summary>
+          <p>Вам. После полной оплаты передаю исходники и доступы к домену и хостингу. Шрифты и картинки — с открытыми лицензиями.</p>
+        </details>
+        <details>
+          <summary>Сколько времени займёт работа?</summary>
+          <p>Визитка — 1–2 дня, индивидуальный — 5–10 дней, вау-эффект — 2–3 недели. Сроки фиксирую в договоре: если задержу по своей вине — сделаю скидку.</p>
+        </details>
+      </div>
+    </div>
+
+    <aside class="faq__osya">
+      <p class="faq__say">Я <em>Ося</em> — пришёл ответить на вопросы.</p>
+      <img src="img/osya.webp" width="828" height="1052" loading="lazy" decoding="async"
+           alt="Ося — осьминог в фартуке с кружкой, планшетом и лупой">
+    </aside>
+
+  </div>
+
+  <div class="cue cue--dark" aria-hidden="true">
+    <span class="cue__mouse"><i></i></span>
+    <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     05 · ФИНАЛ
+     ============================================================ -->
+<section class="final" id="contact" aria-label="Контакты">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="num"><b>05</b><i>/</i> финал</p>
+    <h2 class="final__title">Давайте обсудим<br>ваш сайт</h2>
+    <p class="final__lead">Напишите — отвечу в течение дня.</p>
+
+    <div class="cta">
+      <button class="final__btn" type="button" aria-expanded="false" aria-controls="cta-menu">
+        Написать мне <span aria-hidden="true">→</span>
+      </button>
+      <div class="cta__menu" id="cta-menu" hidden>
+        <a href="https://t.me/vivviviv" target="_blank" rel="noopener"><span>Telegram</span><small>@vivviviv</small></a>
+        <button type="button" data-soon="Будет позже"><span>ВКонтакте</span><small>будет позже</small></button>
+        <button type="button" data-soon="Будет позже"><span>Почта</span><small>будет позже</small></button>
+      </div>
+    </div>
+  </div>
+
+  <img class="final__peek final__peek--osya" src="img/osya.webp" width="828" height="1052"
+       alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <img class="final__peek final__peek--gik" src="img/gik-peek.webp" width="516" height="1100"
+       alt="" aria-hidden="true" loading="lazy" decoding="async">
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <span>© 2026 · Искрица</span>
+    <span>ИНН 2130172829921</span>
+  </div>
+</footer>
+
+<!-- единая подсказка прокрутки: прикреплена к низу экрана, ненавязчивая -->
+<div class="scroll-cue" id="scrollCue" aria-hidden="true">
+  <svg viewBox="0 0 24 46"><path d="M12 3v36M4.5 31.5 12 39.5l7.5-8"/></svg>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="sites.js" defer></script>
+</body>
+</html>

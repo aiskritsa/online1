@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Нейроконтент — Искрица</title>
+<meta name="description" content="Искрица — нейроконтент: визуал, видео, креативы.">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070d'/%3E%3Cpath d='M16 3l2.9 9.4L28 16l-9.1 3.6L16 29l-2.9-9.4L4 16l9.1-3.6z' fill='%23c8ff2e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="subpage">
+
+<main class="sub sub--pink">
+  <a class="back" href="index.html#menu">← На главную</a>
+  <span class="sub__kicker">02 / Направление</span>
+  <h2 class="sub__title">Нейроконтент</h2>
+  <p class="sub__lead">Визуал, видео, обложки и креативы с нейросетями — быстро и в вашем стиле. Здесь будет ваше описание услуги, форматы и примеры работ.</p>
+  <p class="sub__note">Текст-заглушка — замените на свой.</p>
+</main>
+
+<button class="to-top" id="toTop" type="button" aria-label="Наверх">↑</button>
+
+<div class="contact-dock" id="contactDock">
+  <div class="contact-panel" id="contactPanel" role="dialog" aria-label="Куда написать">
+    <a class="contact-item" href="https://t.me/vivviviv" target="_blank" rel="noopener">
+      <span class="contact-ico contact-ico--tg" aria-hidden="true">TG</span>
+      <span>Telegram</span>
+    </a>
+    <button class="contact-item contact-item--soon" type="button" data-soon>
+      <span class="contact-ico contact-ico--vk" aria-hidden="true">VK</span>
+      <span>ВКонтакте</span>
+      <small>будет позже</small>
+    </button>
+    <button class="contact-item contact-item--soon" type="button" data-soon>
+      <span class="contact-ico contact-ico--mail" aria-hidden="true">@</span>
+      <span>Почта</span>
+      <small>будет позже</small>
+    </button>
+  </div>
+  <button class="contact" id="contactBtn" type="button" aria-expanded="false" aria-controls="contactPanel">Связаться</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="ui.js" defer></script>
+</body>
+</html>

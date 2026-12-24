@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Искрица — сайты и нейроконтент</title>
+<meta name="description" content="Искрица — сайты и нейроконтент.">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070d'/%3E%3Cpath d='M16 3l2.9 9.4L28 16l-9.1 3.6L16 29l-2.9-9.4L4 16l9.1-3.6z' fill='%23c8ff2e'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Искрица — сайты и нейроконтент">
+<meta property="og:description" content="Сайты и нейроконтент: дизайн, вёрстка, анимации. Официально, по договору.">
+<meta property="og:image" content="hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="hero.webp" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+
+<h1 class="sr-only">Искрица — сайты и нейроконтент</h1>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero" aria-label="Главный экран">
+  <div class="hero__sticky">
+
+    <div class="scene" id="scene">
+      <picture>
+        <source media="(max-width: 820px)" srcset="hero-mobile.webp">
+        <img class="hero__bg" id="heroBg"
+             src="hero.webp"
+             srcset="hero-1200.webp 1200w, hero.webp 2400w"
+             sizes="100vw"
+             alt="" decoding="async" fetchpriority="high">
+      </picture>
+
+      <picture class="hero__logo-pic">
+        <source media="(max-width: 820px)" srcset="logo-m.webp">
+        <img class="hero__logo" id="heroLogo" src="logo.webp" alt="Искрица — СММ и нейроконтент" width="1400" height="263">
+      </picture>
+    </div>
+
+    <div class="screen-vig" id="screenVig" aria-hidden="true"></div>
+
+    <div class="tvfx" id="tvfx" aria-hidden="true">
+      <canvas class="tvfx__noise" id="tvNoise"></canvas>
+      <div class="tvfx__scan"></div>
+      <div class="tvfx__roll"></div>
+      <div class="tvfx__glow"></div>
+    </div>
+
+    <nav class="menu" id="menu" aria-label="Разделы">
+      <a class="btn btn--lime" href="sites.html" data-text="Сайты">Сайты</a>
+      <button class="btn btn--pink" type="button" id="neuroBtn" data-text="Нейроконтент">Нейроконтент</button>
+    </nav>
+
+    <button class="hint" id="hint" type="button" aria-label="Прокрутите вниз">
+      <svg viewBox="0 0 24 46" aria-hidden="true">
+        <path d="M12 3v36M4.5 31.5 12 39.5l7.5-8"/>
+      </svg>
+    </button>
+
+    <!-- «Нейроконтент»: пока раздел не готов, по клику появляется эта кнопка -->
+    <button class="soon" id="soonBtn" type="button" aria-hidden="true">Появится позже</button>
+
+  </div>
+</section>
+
+<!-- ================= ФИКСИРОВАННЫЕ ЭЛЕМЕНТЫ ================= -->
+<button class="sound" id="soundBtn" type="button" aria-pressed="true">звук вкл</button>
+
+<div class="contact-dock" id="contactDock">
+  <div class="contact-panel" id="contactPanel" role="dialog" aria-label="Куда написать">
+    <a class="contact-item" href="https://t.me/vivviviv" target="_blank" rel="noopener">
+      <span class="contact-ico contact-ico--tg" aria-hidden="true">TG</span>
+      <span>Telegram</span>
+    </a>
+    <button class="contact-item contact-item--soon" type="button" data-soon>
+      <span class="contact-ico contact-ico--vk" aria-hidden="true">VK</span>
+      <span>ВКонтакте</span>
+      <small>будет позже</small>
+    </button>
+    <button class="contact-item contact-item--soon" type="button" data-soon>
+      <span class="contact-ico contact-ico--mail" aria-hidden="true">@</span>
+      <span>Почта</span>
+      <small>будет позже</small>
+    </button>
+  </div>
+  <button class="contact" id="contactBtn" type="button" aria-expanded="false" aria-controls="contactPanel">Связаться</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="ui.js" defer></script>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= ЗВУК (WebAudio, без файлов) ================= */
+const Sound = (() => {
+  let ac = null, master = null, buf = null, ambGain = null;
+  let ambLevel = 0, enabled = true, built = false, muted = false;
+
+  function build() {
+    if (built) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+
+    const sr = ac.sampleRate, len = Math.floor(sr * 1.6);
+    buf = ac.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.6;
+    ambGain = ac.createGain(); ambGain.gain.value = 0;
+    src.connect(bp); bp.connect(ambGain); ambGain.connect(master);
+    src.start();
+    built = true;
+  }
+
+  function unlock() {
+    build();
+    if (ac && ac.state === 'suspended') ac.resume();
+  }
+
+  function setAmbient(v) {
+    if (!built) return;
+    const vv = muted ? 0 : v;
+    if (Math.abs(vv - ambLevel) < 0.006) return;
+    ambLevel = vv;
+    ambGain.gain.setTargetAtTime(vv, ac.currentTime, 0.2);
+  }
+
+  function crackle() {
+    if (!built || !enabled || muted) return;
+    const t = ac.currentTime;
+    const s = ac.createBufferSource(); s.buffer = buf;
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    let tt = t;
+    for (let i = 0; i < 5; i++) {
+      tt += 0.012 + Math.random() * 0.03;
+      g.gain.setValueAtTime(0.03 + Math.random() * 0.05, tt);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.015 + Math.random() * 0.035);
+    }
+    s.connect(hp); hp.connect(g); g.connect(master);
+    s.start(t); s.stop(t + 0.3);
+  }
+
+  function click() {
+    if (!built || !enabled || muted) return;
+    const t = ac.currentTime;
+    const s = ac.createBufferSource(); s.buffer = buf;
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2000;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    s.connect(hp); hp.connect(g); g.connect(master);
+    s.start(t); s.stop(t + 0.05);
+
+    const o = ac.createOscillator(); o.type = 'square';
+    o.frequency.setValueAtTime(660, t);
+    o.frequency.exponentialRampToValueAtTime(180, t + 0.07);
+    const og = ac.createGain();
+    og.gain.setValueAtTime(0.03, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(og); og.connect(master);
+    o.start(t); o.stop(t + 0.09);
+  }
+
+  function setEnabled(v) {
+    enabled = v;
+    if (built) master.gain.setTargetAtTime(v && !muted ? 0.9 : 0, ac.currentTime, 0.05);
+  }
+
+  function setMuted(m) {
+    muted = m;
+    if (built && master) master.gain.setTargetAtTime(m ? 0 : (enabled ? 0.9 : 0), ac.currentTime, 0.04);
+  }
+
+  return { unlock, setAmbient, crackle, click, setEnabled, setMuted };
+})();
+
+/* ================= ЭЛЕМЕНТЫ ================= */
+const heroEl     = document.getElementById('hero');
+const scene      = document.getElementById('scene');
+const img        = document.getElementById('heroBg');
+const logo       = document.getElementById('heroLogo');
+const tvfx       = document.getElementById('tvfx');
+const canvas     = document.getElementById('tvNoise');
+const ctx        = canvas.getContext('2d', { alpha: false });
+const menu       = document.getElementById('menu');
+const hint       = document.getElementById('hint');
+const vig        = document.getElementById('screenVig');
+const btns       = Array.from(menu.querySelectorAll('.btn'));
+const soundBtn   = document.getElementById('soundBtn');
+const neuroBtn   = document.getElementById('neuroBtn');
+const soonBtn    = document.getElementById('soonBtn');
+
+/* координаты экрана телевизора и лого (доли от картинки) */
+const DESK = { x:0.6108, y:0.3594, w:0.0779, h:0.1042 };
+const MOB  = { x:0.2591, y:0.3611, w:0.2452, h:0.1025 };
+const LOGO_DESK = { x:0.22, y:0.133, w:0.30 };   /* внутри окна, выше ушей рыси */
+const LOGO_MOB  = { x:0.16, y:0.105, w:0.68 };
+
+/* таймлайн (доли прокрутки hero) */
+/* два этапа: сначала «едем вправо» до окна CROP, пауза, потом зум в стекло ТВ */
+const CROP = { x0:0.50, x1:0.86 };        /* окно, которое должно встать в кадр на паузе */
+const PAN_END    = 0.34;                  /* 0 → PAN_END: подъезд к окну CROP */
+const HOLD_END   = 0.46;                  /* PAN_END → HOLD_END: картинка стоит (пауза) */
+const ZOOM_END   = 0.76;                  /* HOLD_END → ZOOM_END: зум в стекло ТВ */
+const MENU_START = 0.68, MENU_END = 0.80;
+const DECAY_START= 0.76, DECAY_END = 0.96;
+
+const mqMobile  = matchMedia('(max-width: 820px)');
+const mqReduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+let isMobile = mqMobile.matches;
+let reduced  = mqReduced.matches;
+let G = null;
+let heroVisible = true;
+let rafId = 0, lastT = 0, lastNoise = 0, noiseAmp = 1, noiseImg = null;
+let current = 0, target = 0;
+
+const clamp  = (v, a, b) => (v < a ? a : v > b ? b : v);
+const smooth = t => t * t * (3 - 2 * t);
+
+/* ================= ГЕОМЕТРИЯ ================= */
+function measure() {
+  isMobile = mqMobile.matches;
+  const W = innerWidth, H = innerHeight;
+  const iw = img.naturalWidth  || 2400;
+  const ih = img.naturalHeight || 1350;
+  const cs = Math.max(W / iw, H / ih);
+  const dw = iw * cs, dh = ih * cs;
+  const ox = (W - dw) * 0.5;
+  const oy = (H - dh) * 0.5;
+
+  const T = isMobile ? MOB : DESK;
+  const x0 = ox + T.x * dw, y0 = oy + T.y * dh;
+  const w0 = T.w * dw,      h0 = T.h * dh;
+  const cx = x0 + w0 / 2,   cy = y0 + h0 / 2;
+  const sT = Math.max(W / w0, H / h0);
+
+  const gcx = T.x + T.w / 2, gcy = T.y + T.h / 2;          /* центр стекла в долях картинки */
+  const s1  = W / (dw * (CROP.x1 - CROP.x0));              /* масштаб, при котором окно CROP = ширина кадра */
+
+  G = { W, H, x0, y0, w0, h0, cx, cy, sT, gcx, gcy, s1, ox, oy, dw, dh };
+
+  /* лого — в координатах картинки, поэтому масштабируется вместе с ней */
+  if (isMobile) {
+    /* мобильный экран: логотип по центру верхней половины экрана (в координатах экрана) */
+    logo.style.left = '50%';
+    logo.style.top  = '21%';
+    logo.style.width = 'min(80vw, 520px)';
+    logo.style.transform = 'translate(-50%, -50%)';
+  } else {
+    logo.style.transform = 'none';
+    logo.style.left  = (ox + LOGO_DESK.x * dw) + 'px';
+    logo.style.top   = (oy + LOGO_DESK.y * dh) + 'px';
+    logo.style.width = (LOGO_DESK.w * dw) + 'px';
+  }
+}
+
+/* ================= ПОМЕХИ (canvas) ================= */
+function ensureCanvas(rw, rh) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  let cw = Math.round(Math.min(640, Math.max(80, rw * dpr * 0.75)));
+  let ch = Math.round(cw * rh / Math.max(1, rw));
+  ch = Math.min(440, Math.max(56, ch));
+  if (cw < 80) cw = 80;
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+}
+
+function drawNoise() {
+  const w = canvas.width, h = canvas.height;
+  if (!noiseImg || noiseImg.width !== w || noiseImg.height !== h) {
+    noiseImg = ctx.createImageData(w, h);
+  }
+  const u32 = new Uint32Array(noiseImg.data.buffer);
+  const range = 165 * noiseAmp;
+  for (let i = 0; i < u32.length; i++) {
+    let v = 8 + Math.random() * range;
+    if (v > 255) v = 255;
+    const vi = v | 0;
+    const r = (vi * 0.86) | 0;
+    const g = (vi * 0.94) | 0;
+    u32[i] = 0xff000000 | (vi << 16) | (g << 8) | r;
+  }
+  ctx.putImageData(noiseImg, 0, 0);
+}
+
+/* ================= РЕНДЕР ================= */
+function render(p) {
+  if (!G) measure();
+  const W = G.W, H = G.H;
+
+  let zt = 0, slide = 0, cover = 0;
+  if (reduced) {
+    zt = isMobile ? 0 : 1;
+    slide = isMobile ? 1 : 0;
+  } else if (isMobile) {
+    slide = clamp(p / 0.50, 0, 1);
+  }
+
+  if (isMobile) {
+    scene.style.transform = 'none';
+    tvfx.style.left = '0px'; tvfx.style.top = '0px';
+    tvfx.style.width = W + 'px'; tvfx.style.height = H + 'px';
+    tvfx.style.transform = 'translate3d(0,' + ((1 - slide) * 100).toFixed(2) + '%,0)';
+    vig.style.opacity = slide.toFixed(3);
+    ensureCanvas(W, H);
+    cover = slide;
+  } else {
+    /* камера: s — масштаб, px/py — точка картинки, которая стоит в центре кадра */
+    let s, px, py;
+    if (reduced) {
+      s = G.sT; px = G.gcx; py = G.gcy;
+    } else {
+      const xb = (CROP.x0 + CROP.x1) / 2;                 /* центр окна CROP */
+      if (p <= PAN_END) {
+        const t = smooth(clamp(p / PAN_END, 0, 1));
+        s  = 1 + (G.s1 - 1) * t;                          /* 1 → s1: кадр сужается до окна CROP */
+        px = 0.5 + (xb - 0.5) * t;                        /* центр уезжает вправо: 0.5 → xb */
+        py = 0.5 + (G.gcy - 0.5) * t;                     /* и вниз к стеклу */
+      } else if (p <= HOLD_END) {
+        s = G.s1; px = xb; py = G.gcy;                    /* пауза: кадр стоит */
+      } else {
+        const t = smooth(clamp((p - HOLD_END) / (ZOOM_END - HOLD_END), 0, 1));
+        s  = G.s1 + (G.sT - G.s1) * t;                    /* зум в стекло */
+        px = xb + (G.gcx - xb) * t;
+        py = G.gcy;
+      }
+    }
+
+    const tx = W / 2 - s * (G.ox + px * G.dw);
+    const ty = H / 2 - s * (G.oy + py * G.dh);
+    scene.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(5) + ')';
+
+    const rx = G.x0 * s + tx, ry = G.y0 * s + ty;
+    const rw = G.w0 * s,      rh = G.h0 * s;
+    tvfx.style.transform = 'none';
+    tvfx.style.left = rx + 'px'; tvfx.style.top = ry + 'px';
+    tvfx.style.width = rw + 'px'; tvfx.style.height = rh + 'px';
+    const zt = clamp((s - 1) / (G.sT - 1), 0, 1);
+    vig.style.opacity = (zt * 0.85).toFixed(3);
+    ensureCanvas(rw, rh);
+    cover = zt;
+  }
+
+  /* курсор и кнопка «Связаться»: на главном экране — тёмный/зелёная, на помехах — наоборот */
+  document.body.classList.toggle('is-noise', cover > 0.82);
+
+  /* помехи — как было */
+  const decay = reduced ? 1 : smooth(clamp((p - DECAY_START) / (DECAY_END - DECAY_START), 0, 1));
+  noiseAmp = 1 - 0.88 * decay;
+
+  /* меню: кликабельно сразу, как только проявилось */
+  const mT = reduced ? 1 : smooth(clamp((p - MENU_START) / (MENU_END - MENU_START), 0, 1));
+  menu.style.opacity = mT.toFixed(3);
+  menu.classList.toggle('is-live', mT > 0.12);
+
+  /* подсказка */
+  const hT = reduced ? 0 : 1 - clamp(p / 0.04, 0, 1);
+  hint.style.opacity = hT.toFixed(3);
+  hint.style.pointerEvents = hT > 0.2 ? 'auto' : 'none';
+
+  /* фоновый шум помех */
+  Sound.setAmbient((heroVisible && !reduced && !document.hidden && p > 0.05) ? 0.05 : 0);
+}
+
+/* ================= ЦИКЛ (плавное сглаживание скролла) ================= */
+function readTarget() {
+  const total = heroEl.offsetHeight - innerHeight;
+  const top = heroEl.getBoundingClientRect().top;
+  target = total > 0 ? clamp(-top / total, 0, 1) : 0;
+}
+
+function tick(t) {
+  rafId = 0;
+  const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016;
+  lastT = t;
+
+  const k = 1 - Math.exp(-9 * dt);          /* ~0.09 с сглаживания */
+  current += (target - current) * k;
+  if (Math.abs(target - current) < 0.0005) current = target;
+
+  render(current);
+  if (t - lastNoise > 95) { lastNoise = t; drawNoise(); }
+
+  if (heroVisible && !reduced) rafId = requestAnimationFrame(tick);
+}
+
+function kick() {
+  if (reduced) { render(target); return; }
+  if (!rafId && heroVisible) { lastT = 0; rafId = requestAnimationFrame(tick); }
+}
+
+/* ================= СОБЫТИЯ ================= */
+addEventListener('scroll', () => { readTarget(); kick(); }, { passive: true });
+addEventListener('resize', () => { measure(); render(current); kick(); });
+img.addEventListener('load', () => { measure(); render(current); kick(); });
+
+mqReduced.addEventListener('change', e => {
+  reduced = e.matches;
+  measure(); render(current);
+  if (reduced) drawNoise(); else kick();
+});
+
+new IntersectionObserver(es => {
+  heroVisible = es[0].isIntersecting;
+  if (heroVisible) kick(); else Sound.setAmbient(0);
+}).observe(heroEl);
+
+/* звук: включается после первого жеста; выключается при уходе с вкладки */
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev =>
+  addEventListener(ev, () => { Sound.unlock(); applySound(); }, { once: true, passive: true })
+);
+
+/* в мобильной версии звук по умолчанию выключен */
+let soundOn = !mqMobile.matches;
+function applySound() {
+  Sound.setEnabled(soundOn);
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.textContent = soundOn ? 'звук вкл' : 'звук выкл';
+}
+applySound();
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  Sound.unlock();
+  applySound();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    Sound.setMuted(true);
+  } else {
+    Sound.setMuted(!soundOn);
+    Sound.unlock();
+    kick();
+  }
+});
+
+/* кнопки: потрескивание + глитч + щелчок */
+btns.forEach(b => {
+  let gt = 0;
+  b.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse') Sound.crackle();
+    b.classList.add('is-glitch');
+    clearTimeout(gt);
+    gt = setTimeout(() => b.classList.remove('is-glitch'), 430);
+  });
+  b.addEventListener('pointerleave', () => b.classList.remove('is-glitch'));
+  b.addEventListener('click', () => { Sound.unlock(); Sound.click(); });
+});
+
+/* «Нейроконтент»: по клику появляется кнопка «Появится позже» */
+if (neuroBtn && soonBtn) {
+  neuroBtn.addEventListener('click', () => {
+    soonBtn.classList.add('is-show');
+    soonBtn.setAttribute('aria-hidden', 'false');
+  });
+  soonBtn.addEventListener('click', () => {
+    soonBtn.classList.remove('is-show');
+    soonBtn.setAttribute('aria-hidden', 'true');
+  });
+}
+
+/* подсказка — прокрутить к меню */
+hint.addEventListener('click', () => {
+  const total = heroEl.offsetHeight - innerHeight;
+  scrollTo({ top: total * 0.68, behavior: reduced ? 'auto' : 'smooth' });
+});
+
+/* возврат с подстраницы: index.html#menu — встаём на состояние с кнопками */
+function jumpFromHash() {
+  if (location.hash === '#menu') {
+    const y = heroEl.offsetHeight - innerHeight;
+    scrollTo({ top: y, behavior: 'auto' });
+    readTarget(); current = target; render(current); drawNoise();
+  }
+}
+addEventListener('hashchange', jumpFromHash);
+
+/* ================= СТАРТ ================= */
+/* Перезагрузка всегда начинается с первого кадра hero.
+   Браузер по умолчанию восстанавливает прокрутку — страница открывалась сразу
+   «зумнутой» (scale до ~13×), и композитор оставлял плитки от разных масштабов:
+   экран выглядел нарезанным на куски. Отключаем восстановление и стартуем с нуля. */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash !== '#menu') scrollTo(0, 0);
+
+/* принудительно пересобрать слой сцены (сбросить «залипшие» плитки) */
+function reraster() {
+  scene.style.willChange = 'auto';
+  void scene.offsetWidth;
+  scene.style.willChange = '';
+}
+
+function startAtTop() {
+  if (location.hash === '#menu') { jumpFromHash(); return; }
+  if (scrollY !== 0) scrollTo(0, 0);
+  readTarget(); current = target;
+  render(current);
+  reraster();
+  kick();
+}
+
+if (document.readyState === 'complete') { measure(); }
+else addEventListener('load', () => { measure(); startAtTop(); });
+
+/* возврат из bfcache (кнопка «назад» с подстраницы) — тоже чистим слой */
+addEventListener('pageshow', e => { if (e.persisted) { measure(); startAtTop(); } });
+
+measure();
+readTarget();
+current = target;
+render(current);
+drawNoise();
+kick();
+jumpFromHash();
+
+})();
+</script>
+</body>
+</html>
